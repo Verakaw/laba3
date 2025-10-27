@@ -1,0 +1,207 @@
+Get-ChildItem -Path C:\Windows -File |
+>>     Where-Object { $_.Length -gt 10000 } |
+>>     Sort-Object -Property Length |
+>>     Tee-Object -Variable files |
+>>     Select-Object Name, @{Name="Size (KB)"; Expression={[math]::Round($_.Length/1KB, 2)}}, Length, LastWriteTime |
+>>     Format-Table -AutoSize
+
+$files | Select-Object Name, Length, LastWriteTime |
+>>     Out-File -FilePath "Zd4.txt"
+
+Get-ChildItem -Path C:\Windows -File 
+Получает список объектов в каталоге C:\Windows
+
+-File - фильтр только для файлов (исключает папки)
+
+
+Where-Object { $_.Length -gt 10000 }
+Фильтрует файлы по размеру
+
+$_.Length -gt 10000 - оставляет только файлы больше 10 000 байт
+
+
+Sort-Object -Property Length
+Сортирует файлы по размеру (по возрастанию)
+
+
+Tee-Object -Variable files
+Сохраняет результат в переменную $files И одновременно передает дальше по конвейеру
+
+
+Select-Object Name, @{Name="Size (KB)"; Expression={[math]::Round($_.Length/1KB, 2)}}, Length, LastWriteTime
+Выбирает поля для отображения:
+
+Name - имя файла
+
+Size (KB) - вычисляемый размер в КБ
+
+Length - размер в байтах
+
+LastWriteTime - дата изменения
+
+
+Format-Table -AutoSize
+Форматирует вывод в таблицу с автоматической шириной колонок
+
+
+$files | Select-Object Name, Length, LastWriteTime | Out-File -FilePath "windows_large_files.txt"
+Берет сохраненные данные из переменной $files
+
+Выбирает нужные поля (без вычисляемого размера в КБ)
+
+Сохраняет в текстовый файл
+
+
+
+
+$props = Get-Process | Get-Member -MemberType Properties
+$props | Select-Object Name, Definition | Out-File "process_properties.txt"
+Write-Host "Количество свойств процесса: $($props.Count)" -ForegroundColor Green
+Write-Host "Файл создан: Zd5.txt" -ForegroundColor Yellow
+
+
+$props = Get-Process | Get-Member -MemberType Properties
+Get-Process - получает список всех запущенных процессов
+
+Get-Member -MemberType Properties - извлекает только свойства (атрибуты) процессов
+
+
+$props = - сохраняет результат в переменную $props
+
+
+$props | Select-Object Name, Definition | Out-File "process_properties.txt"
+$props | - передает сохраненные свойства дальше
+
+Select-Object Name, Definition - выбирает только названия свойств и их описания
+
+Out-File "process_properties.txt" - сохраняет результат в текстовый файл
+
+
+Write-Host "Количество свойств процесса: $($props.Count)" -ForegroundColor Green
+Write-Host "Файл создан: Zd5.txt" -ForegroundColor Yellow
+Вывод на экран информации о результате
+
+$($props.Count) - подсчитывает количество свойств
+
+-ForegroundColor - задает цвет текста (зеленый и желтый)
+
+
+Get-Process | 
+    Where-Object { $_.Id -gt 40 } | 
+    Select-Object Id, Name, StartTime, Handles | 
+    Sort-Object StartTime | 
+    Out-File -FilePath "Zd6.txt"
+
+Get-Process |
+Получает список всех выполняющихся процессов
+
+
+Where-Object { $_.Id -gt 40 } |
+Фильтрует процессы - оставляет только те, у которых ID больше 40
+
+$_.Id -gt 40 - условие фильтрации
+
+
+
+Select-Object Id, Name, StartTime, Handles |
+Выбирает конкретные параметры для вывода:
+
+Id - идентификатор процесса
+
+Name - имя процесса
+
+StartTime - время старта
+
+Handles - количество handles (дескрипторов)
+
+
+
+Sort-Object StartTime |
+Сортирует процессы по времени старта в порядке возрастания (от старых к новым)
+
+
+
+Out-File -FilePath "processes_sorted.txt"
+Сохраняет результат в текстовый файл "Zd6.txt"
+
+Zd7
+Get-ChildItem -Path C:\Windows -File | 
+    Where-Object { $_.Length -gt 10000 } | 
+    Sort-Object -Property Length | 
+    Select-Object Name, @{Name="Size (KB)"; Expression={[math]::Round($_.Length/1KB, 2)}}, Length, LastWriteTime | 
+    ConvertTo-Html -Title "Файлы Windows" -PreContent "<h1>Файлы размером > 10KB</h1>" | 
+    Out-File -FilePath "Zd7.html"
+
+Get-ChildItem -Path C:\Windows -File - только файлы из Windows
+
+Where-Object { $_.Length -gt 10000 } - фильтр по размеру > 10000 байт
+
+Sort-Object -Property Length - сортировка по размеру (возрастание)
+
+Select-Object - выбирает параметры для отображения
+
+ConvertTo-Html - создает HTML-формат
+
+Out-File "windows_files.html" - сохраняет HTML-файл
+
+
+Zd8
+Get-ChildItem -Path C:\Windows -Recurse -Include *.bmp, *.jpg, *.jpeg -ErrorAction SilentlyContinue | 
+    Measure-Object -Property Length -Sum | 
+    Select-Object @{Name="Суммарный размер (МБ)"; Expression={[math]::Round($_.Sum / 1MB, 2)}},
+                  @{Name="Суммарный размер (байты)"; Expression={$_.Sum}},
+                  @{Name="Количество файлов"; Expression={$_.Count}}
+
+Get-ChildItem -Path C:\Windows -Recurse -Include *.bmp, *.jpg, *.jpeg -ErrorAction SilentlyContinue | 
+-Path C:\Windows - указывает каталог поиска
+
+-Recurse - поиск во всех подкаталогах
+
+-Include *.bmp, *.jpg, *.jpeg - фильтр по расширениям файлов
+
+-ErrorAction SilentlyContinue - игнорирует ошибки доступа
+
+
+Measure-Object -Property Length -Sum | 
+Measure-Object - вычисляет статистику
+
+-Property Length - свойство "размер файла" для анализа
+
+-Sum - вычисляет сумму размеров
+
+
+Select-Object @{Name="Суммарный размер (МБ)"; Expression={[math]::Round($_.Sum / 1MB, 2)}},
+              @{Name="Суммарный размер (байты)"; Expression={$_.Sum}},
+              @{Name="Количество файлов"; Expression={$_.Count}}
+Создает кастомные поля для вывода:
+
+Размер в МБ (округленный)
+
+Размер в байтах
+
+Количество найденных файлов
+
+Zd9
+Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, MaxClockSpeed, L2CacheSize, L3CacheSize
+
+На экран будут выведены технические характеристики процессора вашего процессора - модель, количество ядер, частоты, размер кэша и другая важная информация.
+
+
+Zd10
+$dirTimes = @()
+for ($i = 1; $i -le 5; $i++) {
+    $time = (Measure-Command { Get-ChildItem C:\ -ErrorAction SilentlyContinue }).TotalMilliseconds
+    $dirTimes += $time
+}
+
+$psTimes = @()
+for ($i = 1; $i -le 5; $i++) {
+    $time = (Measure-Command { Get-Process }).TotalMilliseconds
+    $psTimes += $time
+}
+Write-Output "DIR - Мин: $([math]::Round(($dirTimes | Measure-Object -Minimum).Minimum, 2)) мс, Макс: $([math]::Round(($dirTimes | Measure-Object -Maximum).Maximum, 2)) мс, Среднее: $([math]::Round(($dirTimes | Measure-Object -Average).Average, 2)) мс"
+Write-Output "PS - Мин: $([math]::Round(($psTimes | Measure-Object -Minimum).Minimum, 2)) мс, Макс: $([math]::Round(($psTimes | Measure-Object -Maximum).Maximum, 2)) мс, Среднее: $([math]::Round(($psTimes | Measure-Object -Average).Average, 2)) мс"
+
+Программа покажет статистику времени выполнения для обеих команд - минимальное, максимальное и среднее время в миллисекундах.
+
+
